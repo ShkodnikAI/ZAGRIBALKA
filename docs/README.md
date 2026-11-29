@@ -16,6 +16,7 @@
 11. [10-privacy-data-governance.md](10-privacy-data-governance.md) — default-deny приватность: доступ, оператор-агрегаты, закрытые медиа, аудит.
 12. [11-naming-legal-check.md](11-naming-legal-check.md) — предварительный юридический скрининг имён, классы МКТУ, стратегия подачи.
 13. [12-brand-identity.md](12-brand-identity.md) — бренд-платформа, лого-концепт, палитра, типографика, голос.
+14. [13-tech-stack-and-integrations.md](13-tech-stack-and-integrations.md) — Metalogos-first стек, sidecar'ы, контракт с отделом fosved-acc, платежи BY, auth.
 
 ## Бренд-ассеты
 - `brand/mark.svg` — изолированный знак (геопин + гриб + водная дуга).
