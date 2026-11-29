@@ -67,7 +67,11 @@
 | D-063 | Редактура/экспертиза/юр-research | DECIDED | Отдел fosved-acc | Действующая система на Metalogos с legal-research |
 | D-064 | Бренд-итог | DECIDED | Только ЗАГРИБАЛКА | Решение владельца |
 | D-065 | Sidecar'ы для geo/media/ML/realtime | PROPOSED | Тонкие доверенные sidecar'ы; permission всегда в Metalogos |Metalogos может не иметь драйверов |
-| D-066 | Пин Metalogos + CI-гейт аудита | PROPOSED | Пин версии+sha256; ноль UNCHECKED_RESULT | Supply-chain и safety |
+| D-066 | Пин Metalogos + CI-гейт аудита | DECIDED | Пин v0.40.2 + sha256; ноль UNCHECKED_RESULT | Verification подтвердил релиз и гарантии |
+| D-067 | System of record | DECIDED | Postgres+PostGIS через sidecar `data-service`; Metalogos держит политику | Metalogos db embedded, PostGIS не подтверждён |
+| D-068 | Realtime чата | DECIDED | sidecar `realtime-gateway`; авторизация сообщений в Metalogos | WebSocket в serve не подтверждён |
+| D-069 | Crypto/argon2 | DECIDED | sidecar `crypto-service`; Metalogos не логирует хеши | Crypto builtin не подтверждён |
+| D-070 | План реализации | DECIDED | Срезы S0–S6, ворота, тест-стратегия | [14-implementation-plan.md](14-implementation-plan.md) |
 
 ## Следующий шаг процедуры
 Не дизайн и не репо. Сначала **Functional spec v1** на основе Concept lock:

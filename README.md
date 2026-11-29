@@ -16,7 +16,7 @@
 | Архитектура | ✅ | `docs/03`, `docs/09`, `docs/10` |
 | Дизайн / бренд | 🟡 концепт | `docs/12`, `brand/` |
 | Тех. стек и интеграции | ✅ | `docs/13` |
-| Implementation plan | ⏳ | — |
+| Implementation plan | ✅ | `docs/14` |
 | Repo | ✅ | этот репозиторий |
 | Agents | ⏳ | — |
 | Platform | ⏳ | — |

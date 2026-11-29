@@ -138,15 +138,18 @@ Human-in-the-loop сохраняется там, где закон/безопа�
 
 ---
 
-## 9. Open verification (до Implementation plan)
+## 9. Open verification — РЕЗУЛЬТАТЫ (v0.40.2)
 
-Проверить по репозиторию Metalogos и зафиксировать в плане:
-1. Наличие и зрелость sql/Postgres-драйвера.
-2. WebSocket в `serve` (иначе realtime-gateway sidecar).
-3. Crypto-набор: argon2id / HMAC / TLS-egress политики.
-4. HTTP-client egress-модель для вызова sidecar'ов и внешних API.
-5. Перечень builtin-модулей, релевантных нашим доменам (kv, cron, serve, html, ai).
-6. Текущий стабильный релиз и sha256 для пина.
+| Вопрос | Результат | Следствие |
+|---|---|---|
+| sql/Postgres-драйвер | Есть `db` builtin с SQL, но **embedded**; Postgres/PostGIS не подтверждены | System of record = Postgres+PostGIS через sidecar `data-service`; Metalogos держит политику и оркестрацию |
+| WebSocket в `serve` | Не подтверждён | sidecar `realtime-gateway` для чата; авторизация каждого сообщения в Metalogos |
+| Crypto (argon2id) | Не подтверждён | sidecar `crypto-service` (Rust, argon2); Metalogos не логирует хеши |
+| HTTP-egress | Есть `http_get/http_post` с taint + отказы `SECRET_EGRESS_NETWORK`, private-url | Вызовы sidecar'ов и внешних API под egress-политикой; allowlist через serve-env |
+| Релевантные builtins | `serve`, `kv`, `cron`, `db`, `http`, `respond`, `redact`, AI-конструкты (LLM/memory/learn, model passport), std string/math/collections | Достаточны для доменной логики, напоминаний, очередей, AI-оркестрации |
+| Стабильный релиз + sha256 | **v0.40.2**, commit `952eb93`; binary sha256 `f828a286589b9db525b470478e9a1d42a0f4411b588a09277161d6147c45a688`; SHA256SUMS `a22ab54748c907638a83e356ec1d0063338625e3a7dcc615bc21f5765ff7e6e6` | Пин в CI и README |
+
+Гарантии, на которые опираемся: `SECRET_LEAK`, `SECRET_EGRESS_NETWORK`, `SQL_DYNAMIC`, `HTML_INJECTION`, `IRREVERSIBLE_NO_GRANT`, `UNTRUSTED_EXEC_DECISION`; меж-паттерн taint-граница закрыта (№950+); serve-контекст denied-by-default для `env`/`exec`.
 
 ---
 
