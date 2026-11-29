@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 120" role="img" aria-label="ЗАГРИБАЛКА logo lockup">
+  <g transform="translate(8,8) scale(1.6)">
+    <path d="M32 3C17.6 3 6 14.2 6 28c0 12.6 10.4 23.4 26 35C47.6 51.4 58 40.6 58 28C58 14.2 46.4 3 32 3Z" fill="#123524"/>
+    <path d="M19 27a13 13 0 0 1 26 0Z" fill="#F6F3EA"/>
+    <rect x="28.5" y="27" width="7" height="9" rx="3" fill="#F6F3EA"/>
+    <path d="M18 41c4.6 3.4 9.2 5 14 5s9.4-1.6 14-5" fill="none" stroke="#E8A13A" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="132" y="66" font-family="Golos Text, Onest, Inter, system-ui, sans-serif" font-size="46" font-weight="800" letter-spacing="2" fill="#18241C">ЗАГРИБАЛКА</text>
+  <text x="134" y="94" font-family="Golos Text, Onest, Inter, system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="5" fill="#66736A">КЛУБ РЫБАЛКИ И ТИХОЙ ОХОТЫ</text>
+</svg>

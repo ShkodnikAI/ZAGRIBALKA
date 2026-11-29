@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ЗАГРИБАЛКА app icon">
+  <rect width="512" height="512" rx="112" fill="#123524"/>
+  <g transform="translate(96,96) scale(5)">
+    <path d="M32 3C17.6 3 6 14.2 6 28c0 12.6 10.4 23.4 26 35C47.6 51.4 58 40.6 58 28C58 14.2 46.4 3 32 3Z" fill="#1E5B3A"/>
+    <path d="M19 27a13 13 0 0 1 26 0Z" fill="#F6F3EA"/>
+    <rect x="28.5" y="27" width="7" height="9" rx="3" fill="#F6F3EA"/>
+    <path d="M18 41c4.6 3.4 9.2 5 14 5s9.4-1.6 14-5" fill="none" stroke="#E8A13A" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

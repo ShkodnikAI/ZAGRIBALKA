@@ -1,0 +1,38 @@
+# deps / build
+node_modules/
+dist/
+build/
+out/
+target/
+.coverage/
+coverage/
+
+# env / secrets
+.env
+.env.*
+*.pem
+*.key
+*.pat
+secrets/
+
+# caches
+.cache/
+.parcel-cache/
+.next/
+.nuxt/
+.turbo/
+.vite/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# logs
+*.log

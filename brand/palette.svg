@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="ЗАГРИБАЛКА palette">
+  <g font-family="JetBrains Mono, monospace" font-size="13">
+    <rect x="10"  y="10" width="100" height="90" rx="12" fill="#123524"/><text x="18" y="120" fill="#18241C">#123524 Forest</text>
+    <rect x="130" y="10" width="100" height="90" rx="12" fill="#1E5B3A"/><text x="138" y="120" fill="#18241C">#1E5B3A Moss</text>
+    <rect x="250" y="10" width="100" height="90" rx="12" fill="#2F7D4F"/><text x="258" y="120" fill="#18241C">#2F7D4F Leaf</text>
+    <rect x="370" y="10" width="100" height="90" rx="12" fill="#E8A13A"/><text x="378" y="120" fill="#18241C">#E8A13A Chanterelle</text>
+    <rect x="490" y="10" width="100" height="90" rx="12" fill="#2B6F8F"/><text x="498" y="120" fill="#18241C">#2B6F8F Water</text>
+    <rect x="610" y="10" width="100" height="90" rx="12" fill="#F6F3EA" stroke="#E2DDD0"/><text x="618" y="120" fill="#18241C">#F6F3EA Birch</text>
+    <rect x="10"  y="132" width="60" height="10" rx="5" fill="#B3402F"/><text x="80" y="142" fill="#66736A">#B3402F Danger/Radiation</text>
+    <rect x="250" y="132" width="60" height="10" rx="5" fill="#18241C"/><text x="320" y="142" fill="#66736A">#18241C Ink</text>
+    <rect x="430" y="132" width="60" height="10" rx="5" fill="#66736A"/><text x="500" y="142" fill="#66736A">#66736A Muted</text>
+  </g>
+</svg>
