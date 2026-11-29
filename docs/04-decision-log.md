@@ -72,6 +72,8 @@
 | D-068 | Realtime чата | DECIDED | sidecar `realtime-gateway`; авторизация сообщений в Metalogos | WebSocket в serve не подтверждён |
 | D-069 | Crypto/argon2 | DECIDED | sidecar `crypto-service`; Metalogos не логирует хеши | Crypto builtin не подтверждён |
 | D-070 | План реализации | DECIDED | Срезы S0–S6, ворота, тест-стратегия | [14-implementation-plan.md](14-implementation-plan.md) |
+| D-071 | Минимизация sidecar'ов | DECIDED | Политические поверхности (pg/crypto/ws/labels/jobs/telemetry) — в язык; тяжёлые вычисления — sidecar | ТЗ [15](15-metalogos-tz.md) |
+| D-072 | ТЗ для Metalogos | DECIDED | Подать ТЗ P0/P1/P2; пин обновится на 0.41.0 | Удаляет data/crypto/realtime sidecar'ы |
 
 ## Следующий шаг процедуры
 Не дизайн и не репо. Сначала **Functional spec v1** на основе Concept lock:

@@ -18,6 +18,7 @@
 13. [12-brand-identity.md](12-brand-identity.md) — бренд-платформа, лого-концепт, палитра, типографика, голос.
 14. [13-tech-stack-and-integrations.md](13-tech-stack-and-integrations.md) — Metalogos-first стек, sidecar'ы, контракт с отделом fosved-acc, платежи BY, auth.
 15. [14-implementation-plan.md](14-implementation-plan.md) — Implementation plan v1: срезы S0–S6, ворота, тест-стратегия, AI-бюджет.
+16. [15-metalogos-tz.md](15-metalogos-tz.md) — ТЗ для Metalogos: pg/crypto/policy-labels/ws/telemetry/jobs/vision-invariant, примеры и тесты.
 
 ## Бренд-ассеты
 - `brand/mark.svg` — изолированный знак (геопин + гриб + водная дуга).

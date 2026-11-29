@@ -59,6 +59,8 @@ Metalogos — security-by-design язык: SQL-инъекции, XSS и утеч
 
 Каждый sidecar: узкий HTTP-контракт, egress-политика, аудит, отдельные тесты, возможность заменить без изменения доменной логики.
 
+> **Переходность:** sidecar'ы `data-service`, `crypto-service`, `realtime-gateway` являются временными заглушками пробелов языка. По ТЗ [15-metalogos-tz.md](15-metalogos-tz.md) (P0-1 pg, P0-2 crypto, P1-1 WebSocket) они **удаляются** после релиза Metalogos 0.41.0: соответствующие поверхности безопасности переходят внутрь языка, где на них распространяются compile-time гарантии. Постоянными остаются только тяжёлые вычисления: `media-service`, `ml-service`, `pack-builder`, `weather-ingest`.
+
 ### 3.4 Хранилища
 - Postgres + PostGIS — через `geo-service` (или напрямую, если у Metalogos есть sql-драйвер: **open verification**).
 - Object storage — через `media-service`.
