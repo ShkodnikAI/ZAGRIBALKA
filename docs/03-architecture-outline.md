@@ -49,7 +49,7 @@
 - Object storage: фото, видео, оригиналы, превью, офлайн-пакеты.
 - CDN: раздача медиа чата и рецептов.
 - Queue/workers: транскодирование, EXIF strip, модерация, превью, напоминания заготовок.
-- Realtime gateway: WebSocket/SSE, presence, unread, доставка сообщений.
+- Realtime: WebSocket в `serve` Metalogos (`ws_path`, `on_ws_*`, `ws_send`/`ws_broadcast` под profile permit); presence, unread, доставка сообщений; авторизация каждого сообщения — в Metalogos.
 - Search: виды, статьи, места, вопросы, рецепты, история чата.
 - Cache/queue: Redis или аналог.
 - Feature store / model registry: позже, когда моделей станет много.

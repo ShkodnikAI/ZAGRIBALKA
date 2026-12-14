@@ -49,20 +49,21 @@ Metalogos — security-by-design язык: SQL-инъекции, XSS и утеч
 - Клиент не содержит приватной логики permission; только рендер разрешённого сервером представления.
 
 ### 3.3 Доверенные sidecar'ы (не-Metalogos, минимальные, аудируемые)
-Там, где Metalogos пока не имеет зрелых драйверов/библиотек, вводятся узкие sidecar'ы с минимальной поверхностью:
+Постоянные sidecar'ы — только тяжёлые вычисления без policy-семантики (минимальные, аудируемые):
 
-- `geo-service` (Rust или TS): PostGIS-запросы, fuzzing, k-anon агрегация, построение тайлов/офлайн-паков. Metalogos передаёт уже проверенное право и получает только разрешённое представление.
 - `media-service`: приём загрузок, EXIF strip, сканирование, превью, транскодирование, object storage.
 - `ml-service`: vision top-k (определитель), RAG-инференс; возвращает гипотезы, не вердикты.
+- `pack-builder`: сборка векторных тайлов и офлайн-паков (тяжёлое вычисление без policy-семантики).
 - `weather-ingest`: официальный источник + коммерческий fallback, нормализация.
-- `realtime-gateway` (если serve Metalogos не даёт WebSocket): доставка чата; авторизация каждого сообщения — в Metalogos.
+
+PostGIS-запросы, fuzzing и k-anon агрегация — в Metalogos (`std/db/pg` + policy-метки); решение о праве доступа всегда принимается в Metalogos.
 
 Каждый sidecar: узкий HTTP-контракт, egress-политика, аудит, отдельные тесты, возможность заменить без изменения доменной логики.
 
-> **Переходность:** sidecar'ы `data-service`, `crypto-service`, `realtime-gateway` являются временными заглушками пробелов языка. По ТЗ [15-metalogos-tz.md](15-metalogos-tz.md) (P0-1 pg, P0-2 crypto, P1-1 WebSocket) они **удаляются** после релиза Metalogos 0.41.0: соответствующие поверхности безопасности переходят внутрь языка, где на них распространяются compile-time гарантии. Постоянными остаются только тяжёлые вычисления: `media-service`, `ml-service`, `pack-builder`, `weather-ingest`.
+> **Исполнено (D-073):** sidecar'ы `data-service`, `crypto-service`, `realtime-gateway` **удалены** по приёмке Metalogos **v0.42.0** (ТЗ [15](15-metalogos-tz.md): P0-1 pg → №1034/ADR-0225, P0-2 crypto → №1033/ADR-0226, P1-1 WS → №1035/ADR-0227; отчёт [16](16-metalogos-0.42.0-acceptance.md)). Поверхности безопасности живут в языке под compile-time гарантиями. Постоянные sidecar'ы: `media-service`, `ml-service`, `pack-builder`, `weather-ingest`.
 
 ### 3.4 Хранилища
-- Postgres + PostGIS — через `geo-service` (или напрямую, если у Metalogos есть sql-драйвер: **open verification**).
+- Postgres + PostGIS — напрямую `std/db/pg` (№1034, ADR-0225): константный SQL + серверные $n-параметры, метки колонок; приёмка [16](16-metalogos-0.42.0-acceptance.md).
 - Object storage — через `media-service`.
 - Metalogos `kv` — сессии, флаги, очереди-маркеры.
 - Search — sidecar на этапе P1.
@@ -140,7 +141,7 @@ Human-in-the-loop сохраняется там, где закон/безопа�
 
 ---
 
-## 9. Open verification — РЕЗУЛЬТАТЫ (v0.40.2)
+## 9. Open verification — РЕЗУЛЬТАТЫ (v0.40.2; исторический срез)
 
 | Вопрос | Результат | Следствие |
 |---|---|---|
@@ -151,7 +152,9 @@ Human-in-the-loop сохраняется там, где закон/безопа�
 | Релевантные builtins | `serve`, `kv`, `cron`, `db`, `http`, `respond`, `redact`, AI-конструкты (LLM/memory/learn, model passport), std string/math/collections | Достаточны для доменной логики, напоминаний, очередей, AI-оркестрации |
 | Стабильный релиз + sha256 | **v0.40.2**, commit `952eb93`; binary sha256 `f828a286589b9db525b470478e9a1d42a0f4411b588a09277161d6147c45a688`; SHA256SUMS `a22ab54748c907638a83e356ec1d0063338625e3a7dcc615bc21f5765ff7e6e6` | Пин в CI и README |
 
-Гарантии, на которые опираемся: `SECRET_LEAK`, `SECRET_EGRESS_NETWORK`, `SQL_DYNAMIC`, `HTML_INJECTION`, `IRREVERSIBLE_NO_GRANT`, `UNTRUSTED_EXEC_DECISION`; меж-паттерн taint-граница закрыта (№950+); serve-контекст denied-by-default для `env`/`exec`.
+> **Обновление (2026-12-14, D-073):** пробелы закрыты релизами 0.41.0/0.42.0 (ZG-1…12): Postgres/PostGIS — `std/db/pg`, WebSocket — `serve`, crypto — `std/crypto`, метки+матрица clearance — policy-код. Актуальный пин **v0.42.0** ([infra/metalogos-pin.json](../infra/metalogos-pin.json)), приёмка — [16](16-metalogos-0.42.0-acceptance.md). Строки выше — исторический срез verification v0.40.2.
+
+Гарантии, на которые опираемся: `SECRET_LEAK`, `SECRET_EGRESS_NETWORK`, `SQL_DYNAMIC`, `HTML_INJECTION`, `IRREVERSIBLE_NO_GRANT`, `UNTRUSTED_EXEC_DECISION`; меж-паттерн taint-граница закрыта (№950+); serve-контекст denied-by-default для `env`/`exec`. С 0.41.0/0.42.0 добавлены: `CLEARANCE`/`USER_CLEARANCE` (матрица меток), `PG_SCHEMA_LABEL`, `SAFETY_DOUBLES_REQUIRED`, `WS_UPGRADE_FORBIDDEN`/`WS_ROOM_REQUIRED`, `GRANT_REQUIRED`, `ARGON2_WEAK` (аудит), `JOB_ACK_STALE`, `HTTP_LIMITS_REQUIRED`, `MPART_*`.
 
 ---
 

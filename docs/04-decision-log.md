@@ -66,21 +66,19 @@
 | D-062 | Платежи BY | DECIDED | bePaid основным; free-first MVP, биллинг P1 | Stripe для BY не проходит; локальный провайдер |
 | D-063 | Редактура/экспертиза/юр-research | DECIDED | Отдел fosved-acc | Действующая система на Metalogos с legal-research |
 | D-064 | Бренд-итог | DECIDED | Только ЗАГРИБАЛКА | Решение владельца |
-| D-065 | Sidecar'ы для geo/media/ML/realtime | PROPOSED | Тонкие доверенные sidecar'ы; permission всегда в Metalogos |Metalogos может не иметь драйверов |
-| D-066 | Пин Metalogos + CI-гейт аудита | DECIDED | Пин v0.40.2 + sha256; ноль UNCHECKED_RESULT | Verification подтвердил релиз и гарантии |
-| D-067 | System of record | DECIDED | Postgres+PostGIS через sidecar `data-service`; Metalogos держит политику | Metalogos db embedded, PostGIS не подтверждён |
-| D-068 | Realtime чата | DECIDED | sidecar `realtime-gateway`; авторизация сообщений в Metalogos | WebSocket в serve не подтверждён |
-| D-069 | Crypto/argon2 | DECIDED | sidecar `crypto-service`; Metalogos не логирует хеши | Crypto builtin не подтверждён |
+| D-065 | Sidecar'ы для geo/media/ML/realtime | REVISED | Только тяжёлые вычисления: media/ml/pack-builder/weather-ingest; geo/crypto/realtime — в языке (D-071/D-072/D-073) | Приёмка v0.42.0 (docs/16) |
+| D-066 | Пин Metalogos + CI-гейт аудита | DECIDED | Пин + sha256; ноль UNCHECKED_RESULT (актуальный пин v0.42.0 — D-073) | Verification подтвердил релиз и гарантии |
+| D-067 | System of record | SUPERSEDED | Postgres+PostGIS напрямую `std/db/pg` (№1034, ADR-0225); `data-service` удалён (D-073) | Пробел языка закрыт релизом 0.41.0 |
+| D-068 | Realtime чата | SUPERSEDED | WebSocket в `serve` (№1035, ADR-0227); `realtime-gateway` удалён (D-073) | Пробел языка закрыт релизом 0.41.0 |
+| D-069 | Crypto/argon2 | SUPERSEDED | `std/crypto` (№1033, ADR-0226): argon2id/HMAC/AES-GCM в языке; `crypto-service` удалён (D-073) | Пробел языка закрыт релизом 0.41.0 |
 | D-070 | План реализации | DECIDED | Срезы S0–S6, ворота, тест-стратегия | [14-implementation-plan.md](14-implementation-plan.md) |
 | D-071 | Минимизация sidecar'ов | DECIDED | Политические поверхности (pg/crypto/ws/labels/jobs/telemetry) — в язык; тяжёлые вычисления — sidecar | ТЗ [15](15-metalogos-tz.md) |
-| D-072 | ТЗ для Metalogos | DECIDED | Подать ТЗ P0/P1/P2; пин обновится на 0.41.0 | Удаляет data/crypto/realtime sidecar'ы |
+| D-072 | ТЗ для Metalogos | DECIDED | ТЗ P0/P1/P2 подано и исполнено: ZG-1…9 в 0.41.0, ZG-10…12 в 0.42.0; фактический пин — 0.42.0 (D-073) | Удаляет data/crypto/realtime sidecar'ы |
+| D-073 | Приёмка Metalogos v0.42.0 | DECIDED | **GREEN-WITH-FINDINGS**: 72/72 leak-negatives (TW+VM), ZG-goldens 8/8, property/polygon/crypto/check-root/audit/WS — зелёные; пин v0.42.0 sha256 `9fba6295…`; F1/F2 — возвраты #19/#20 (не блокируют, присутствуют и в 0.41.0) | Отчёт [16](16-metalogos-0.42.0-acceptance.md); наряд #1 |
 
 ## Следующий шаг процедуры
-Не дизайн и не репо. Сначала **Functional spec v1** на основе Concept lock:
-1. expert-first пользовательские сценарии;
-2. контракт AI-определителя и safety policy;
-3. модель наблюдений и верификации;
-4. правила/право/радиация как данные;
-5. entitlements и API;
-6. нефункциональные требования;
-7. критерии приёмки MVP.
+Приёмка Metalogos v0.42.0 пройдена (docs/16, D-073). Далее — этап **agents**:
+1. гигиена секретов и ротация интеграционных токенов (наряд #4);
+2. контракты агентов и наряд-дисциплина (наряд #3) — закрытие этапа Agents;
+3. затем **Platform/S0** (наряды #5–#12) по [14-implementation-plan.md](14-implementation-plan.md);
+4. возвраты исполнителю Metalogos (#19, #20) — передать команде, parity-watch в CI S0-01.

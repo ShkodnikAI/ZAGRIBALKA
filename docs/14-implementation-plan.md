@@ -1,6 +1,6 @@
 # Implementation plan v1 — MVP Беларусь (expert-first, free-first)
 
-Статус: **план реализации после verification Metalogos v0.40.2**.  
+Статус: **план реализации; приёмка Metalogos v0.42.0 пройдена** ([16](16-metalogos-0.42.0-acceptance.md), GREEN-WITH-FINDINGS; пин — [infra/metalogos-pin.json](../infra/metalogos-pin.json)).  
 База: [05-concept-lock.md](05-concept-lock.md), [02-functional-map.md](02-functional-map.md), [03-architecture-outline.md](03-architecture-outline.md), [10-privacy-data-governance.md](10-privacy-data-governance.md), [13-tech-stack-and-integrations.md](13-tech-stack-and-integrations.md).
 
 Формат: срезы S0…S6, у каждого — цель, состав, acceptance-критерии, зависимости, ворота. Недели относительные (W1…W16), не календарные.
@@ -10,7 +10,7 @@
 ## 0. Принципы плана
 
 1. **Безопасность и приватность — не фичи, а ворота.** Срез не закрывается, если нарушен default-deny или safety-policy.
-2. **Metalogos-first:** доменная политика и состояние на Metalogos; sidecar'ы только для PostGIS/медиа/ML/realtime/crypto.
+2. **Metalogos-first:** доменная политика и состояние на Metalogos; sidecar'ы только для медиа/ML/тайлов/погоды (PostGIS/crypto/realtime — в языке с 0.42.0, D-073).
 3. **Free-first:** MVP выходит без платежей; биллинг (bePaid) подключается пост-бета как P1.
 4. **Контент приходит пакетами от отдела fosved-acc** с provenance и sign-off; платформа не импровизирует виды/правила/безопасность.
 5. **Каждый срез демо-способен и покрыт тестами** (включая polygon-мутации и safety-регрессию).
@@ -23,10 +23,10 @@
 **Цель:** воспроизводимая инженерная база, на которой безопасно строить всё остальное.
 
 Состав:
-- Монорепо-тулинг, CI/CD (GitHub Actions), пин Metalogos **v0.40.2** + sha256-сверка бинаря.
-- CI-гейт: `mlog check --root` = 0 findings / 0 `UNCHECKED_RESULT`; blocking leak suite зелёная; аудит = 0 `[ERROR]`.
-- `data-service` (Rust): sqlx + Postgres + PostGIS, параметризованные API, миграции, шифрование колонок exact-geometry.
-- `crypto-service` (Rust): argon2id, HMAC, token-signing; контракт без логирования секретов.
+- Монорепо-тулинг, CI/CD (GitHub Actions), пин Metalogos **v0.42.0** + sha256-сверка бинаря.
+- CI-гейт: `mlog check --root` = 0 findings / 0 `UNCHECKED_RESULT`; blocking leak suite зелёная; аудит = 0 `[ERROR]`; property-harness `clearance_matrix` с control refusals_confirmed ≥ 1 (vacuous-HOLD не принимается); parity-watch ok_01 (F2, #20).
+- Слой данных на `std/db/pg` (№1034, ADR-0225): Postgres+PostGIS, константный SQL + серверные $n-параметры, метки колонок (`exact_geo`/`pii`), миграции, шифрование exact-geometry (`std/crypto`, AES-GCM).
+- Crypto на `std/crypto` (№1033, ADR-0226): argon2id (`hash_password`/`authenticate`), HMAC, `generate_key`, label-preserving encrypt/decrypt; контракт без логирования секретов.
 - Identity-сервис на Metalogos: пользователи, пароли, сессии, scope-токены (`exact/media/export/aggregate-consent/chat`), 2FA TOTP, device-binding, без impersonation.
 - Базовая observability: логи, метрики, трейсы, health; аудит-лог доступа к чувствительным данным.
 - `packages/design-tokens` из бренд-платформы; базовая доступность-сетка.
@@ -36,9 +36,9 @@ Acceptance:
 - CI валит PR с любым `UNCHECKED_RESULT` или утечкой из leak-suite.
 - Регистрация/вход/2FA/scope-токены проходят e2e; попытка получить `exact` без grant → 403 и запись в аудит.
 - Миграции применяются идемпотентно; rollback проверен.
-- Пин бинаря сверен с SHA256SUMS v0.40.2.
+- Пин бинаря сверен с SHA256SUMS v0.42.0.
 
-Ворота: security-ревью identity + data-service; владелец приватности подписывает permission-контракт.
+Ворота: security-ревью identity + слоя данных; владелец приватности подписывает permission-контракт.
 
 ---
 
@@ -95,7 +95,7 @@ Acceptance:
 Состав:
 - Чат: 1:1, группы/круги, клубные комнаты, чат выезда; текст/фото/видео; ответы, реакции, упоминания; жалобы/блокировки/mute; офлайн-очередь; push.
 - `media-service`: EXIF strip, сканирование, превью, транскод, object storage, retention.
-- `realtime-gateway`: доставка сообщений; авторизация каждого сообщения в Metalogos.
+- Realtime: WebSocket в `serve` Metalogos (№1035, ADR-0227): `ws_path`-декларация, `on_ws_*`, `ws_send`/`ws_broadcast` под profile permit; авторизация каждого сообщения — в Metalogos.
 - Наблюдения и дневник: фото, условия, вид, количество; связь с точками и рецептами; экспорт своих данных.
 - Модерация: очереди риска, objected-контент, AI-assist + человек; анти-браконьерские правила.
 - Репутация v1: веса за верификацию, качество, этику.

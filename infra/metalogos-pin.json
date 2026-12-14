@@ -1,0 +1,17 @@
+{
+  "tool": "metalogos",
+  "version": "0.42.0",
+  "tag": "v0.42.0",
+  "binary": "mlog-linux-x86_64",
+  "sha256": "9fba6295e7c12aae3c8c8c5dac2d3f68131c6af0e301f8c9718954d4245e9806",
+  "source_commit": "4b1eadbde89beee7fd605eccbad9aaf8319a522e",
+  "release": "https://github.com/ShkodnikAI/Metalogos-/releases/tag/v0.42.0",
+  "accepted_at": "2026-12-14",
+  "gate": "GREEN-WITH-FINDINGS",
+  "acceptance_report": "docs/16-metalogos-0.42.0-acceptance.md",
+  "findings": [
+    "F1: p_ws_chat example parse (#19)",
+    "F2: ok_01 TW/VM runtime parity (#20)"
+  ],
+  "ci_gate": "mlog check --root: 0 findings / 0 UNCHECKED_RESULT; blocking leak suite; audit 0 [ERROR]; property clearance_matrix refusals_confirmed>=1; pin sha256 verify"
+}
