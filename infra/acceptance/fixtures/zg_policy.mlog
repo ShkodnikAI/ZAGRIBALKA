@@ -1,0 +1,12 @@
+// ZG draft privacy matrix (docs/10) for the property harness control
+// Sink names = the classified policy vocabulary (docs/16 §5): respond, append_file, http_post, memorize
+label exact_geo
+label media
+label pii
+label aggregate
+policy {
+  sink respond denies exact_geo, media, pii;
+  sink append_file denies exact_geo, media, pii;
+  sink http_post denies exact_geo, media, pii;
+  sink memorize allows exact_geo, media, pii, aggregate;
+}

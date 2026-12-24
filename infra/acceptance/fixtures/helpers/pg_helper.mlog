@@ -1,0 +1,6 @@
+pattern pg_side(input: String) -> String {
+  let _ = pg_connect("PG_DSN", { geom: "exact_geo" })
+  let rows = pg_query("SELECT geom FROM parcels WHERE id = $1", [input])
+  let _ = rows
+  return "pg-side-ok"
+}

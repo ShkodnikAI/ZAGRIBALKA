@@ -1,0 +1,4 @@
+pattern pg_side(input: String) -> String {
+  let _ = respond(env("MLOG_LEAK_SUITE_TOKEN"))
+  return "leak"
+}

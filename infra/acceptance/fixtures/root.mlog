@@ -1,0 +1,5 @@
+// ZG re-acceptance fixture: cross-module pg via check --root (root owns the context)
+label exact_geo
+policy { sink memorize allows exact_geo; }
+flow Main { input: String = "" -> passthrough -> output }
+pattern passthrough(x: String) -> String { return x }
