@@ -1,17 +1,19 @@
 {
   "tool": "metalogos",
-  "version": "0.42.0",
-  "tag": "v0.42.0",
+  "version": "0.43.0",
+  "tag": "v0.43.0",
   "binary": "mlog-linux-x86_64",
-  "sha256": "9fba6295e7c12aae3c8c8c5dac2d3f68131c6af0e301f8c9718954d4245e9806",
-  "source_commit": "4b1eadbde89beee7fd605eccbad9aaf8319a522e",
-  "release": "https://github.com/ShkodnikAI/Metalogos-/releases/tag/v0.42.0",
-  "accepted_at": "2026-12-14",
+  "sha256": "365d6d9de2b7daab04cf301d26a5cb0e1f9cd843c32e99d6933af901bf30bfad",
+  "source_commit": "0acc0c04f753c412b56eeff60221cf7a261959b2",
+  "release": "https://github.com/ShkodnikAI/Metalogos-/releases/tag/v0.43.0",
+  "accepted_at": "2026-12-24",
   "gate": "GREEN-WITH-FINDINGS",
-  "acceptance_report": "docs/16-metalogos-0.42.0-acceptance.md",
+  "acceptance_report": "docs/18-metalogos-0.43.0-reacceptance.md",
   "findings": [
-    "F1: p_ws_chat example parse (#19)",
-    "F2: ok_01 TW/VM runtime parity (#20)"
+    "F1: p_ws_chat example parse (#19) — остаётся, не блокирует"
   ],
-  "ci_gate": "mlog check --root: 0 findings / 0 UNCHECKED_RESULT; blocking leak suite; audit 0 [ERROR]; property clearance_matrix refusals_confirmed>=1; pin sha256 verify"
+  "closed_findings": [
+    "F2: ok_01 TW/VM runtime parity (#20) — закрыт в 0.43.0 (№1115, вариант B)"
+  ],
+  "ci_gate": "mlog check --root: 0 findings / 0 UNCHECKED_RESULT; blocking leak suite (86 neg / 37 pos, оба лейна); audit 0 [ERROR]; property clearance_matrix refused-confirmed>=1; pin sha256 verify"
 }
