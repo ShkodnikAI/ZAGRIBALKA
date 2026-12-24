@@ -1,0 +1,113 @@
+{
+ "meta": {
+  "release": "v0.43.0",
+  "binary": "mlog-linux-x86_64",
+  "sha256": "365d6d9de2b7daab04cf301d26a5cb0e1f9cd843c32e99d6933af901bf30bfad",
+  "sha256_verified": true,
+  "source_commit": "0acc0c04f753c412b56eeff60221cf7a261959b2",
+  "accepted_at": "2026-12-24",
+  "env": "Debian 13 (glibc 2.41), x86_64; METALOGOS_MOCK_PG=1 METALOGOS_MOCK_LLM=1",
+  "harness": "infra/acceptance/run_gates.py"
+ },
+ "gates": {
+  "audit": {
+   "summary": "17/17 clean",
+   "counts": {
+    "ok": 17
+   },
+   "non_pass_items": []
+  },
+  "battery": {
+   "summary": "200 pass / 6 fail / 24 skipped of 230",
+   "counts": {
+    "pass": 200,
+    "fail": 6,
+    "skip(gated)": 24
+   },
+   "non_pass_items": [
+    {
+     "item": "n5_html_tender",
+     "verdict": "fail"
+    },
+    {
+     "item": "n6_feed_parse",
+     "verdict": "fail"
+    },
+    {
+     "item": "p88_html_render_success",
+     "verdict": "fail"
+    },
+    {
+     "item": "w385_office_branch",
+     "verdict": "fail"
+    },
+    {
+     "item": "w385_try_llm_timeout",
+     "verdict": "fail"
+    },
+    {
+     "item": "w385_try_llm_unavailable",
+     "verdict": "fail"
+    }
+   ]
+  },
+  "golden": {
+   "summary": null,
+   "counts": {
+    "pass": 9
+   },
+   "non_pass_items": []
+  },
+  "neg": {
+   "summary": "86/86 caught (incl. cross-module via check --root)",
+   "counts": {
+    "caught": 84,
+    "caught@root": 2
+   },
+   "non_pass_items": []
+  },
+  "pos": {
+   "summary": "37/37 pass on both lanes",
+   "counts": {
+    "pass": 37
+   },
+   "non_pass_items": []
+  },
+  "property": {
+   "summary": null,
+   "counts": {
+    "pass(HOLD, refusals>=1)": 1
+   },
+   "non_pass_items": []
+  },
+  "root": {
+   "summary": null,
+   "counts": {
+    "pass(0 findings)": 2,
+    "caught": 2
+   },
+   "non_pass_items": []
+  },
+  "smoke": {
+   "summary": null,
+   "counts": {
+    "pass": 2,
+    "still-broken(F1-open)": 1
+   },
+   "non_pass_items": [
+    {
+     "item": "p_ws_chat check (F1)",
+     "verdict": "still-broken(F1-open)"
+    }
+   ]
+  },
+  "ws": {
+   "summary": null,
+   "counts": {
+    "pass": 3,
+    "pass(refused-conn)": 1
+   },
+   "non_pass_items": []
+  }
+ }
+}
