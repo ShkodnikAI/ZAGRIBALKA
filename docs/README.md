@@ -19,6 +19,9 @@
 14. [13-tech-stack-and-integrations.md](13-tech-stack-and-integrations.md) — Metalogos-first стек, sidecar'ы, контракт с отделом fosved-acc, платежи BY, auth.
 15. [14-implementation-plan.md](14-implementation-plan.md) — Implementation plan v1: срезы S0–S6, ворота, тест-стратегия, AI-бюджет.
 16. [15-metalogos-tz.md](15-metalogos-tz.md) — ТЗ для Metalogos: pg/crypto/policy-labels/ws/telemetry/jobs/vision-invariant, примеры и тесты.
+17. [16-metalogos-0.42.0-acceptance.md](16-metalogos-0.42.0-acceptance.md) — отчёт приёмки Metalogos v0.42.0: GREEN-WITH-FINDINGS, методология, гейты.
+18. [17-metalogos-fix-handoff.md](17-metalogos-fix-handoff.md) — задание (наряд) для Metalogos: F1/F2 + O1–O3, процесс сдачи и re-acceptance.
+19. [18-metalogos-0.43.0-reacceptance.md](18-metalogos-0.43.0-reacceptance.md) — re-acceptance v0.43.0: GREEN-WITH-FINDINGS, F2 закрыт, F1 остаётся, пин D-074.
 
 ## Бренд-ассеты
 - `brand/mark.svg` — изолированный знак (геопин + гриб + водная дуга).
@@ -27,15 +30,15 @@
 - `brand/palette.svg` — палитра.
 
 ## Зафиксировано
-- Бренд: **NaturePro + ЗАГРИБАЛКА**.
+- Бренд: **ЗАГРИБАЛКА** (мастер-знак; NaturePro — внутреннее кодовое имя, D-064).
 - Клиент MVP: **веб + мобильная обёртка**.
 - AI-определитель грибов: **полноценно в MVP**, но только с safety-контуром.
 - Характер MVP: **Expert-first**.
 - Кулинария и заготовка: **P0 в MVP**.
 - Полноценный чат с фото/видео: **P0 в MVP**.
-- SOS «я заблудился в лесу»: **предложено как P0**, добровольцы только opt-in.
-- Тревожный чемоданчик выживателя: **предложено как P0**, бесплатно и offline-first.
-- Карта личных грибных мест: **предложено как P0**, приватность по умолчанию и серверный permission.
+- SOS «я заблудился в лесу»: **P0**, добровольцы только opt-in.
+- Тревожный чемоданчик выживателя: **P0**, бесплатно и offline-first.
+- Карта личных грибных мест: **P0**, приватность по умолчанию и серверный permission.
 
 ## Статус
-Сайт-прототип остановлен и не развивается как продакшен-код. Следующий шаг — Functional spec v1: expert-first сценарии, AI safety contract, модель наблюдений, право/радиация, entitlements, API, критерии приёмки.
+Сайт-прототип остановлен и не развивается как продакшен-код. Приёмки Metalogos v0.42.0 ([docs/16](16-metalogos-0.42.0-acceptance.md)) и v0.43.0 ([docs/18](18-metalogos-0.43.0-reacceptance.md)) пройдены; пин — 0.43.0 (D-074). Открытый возврат исполнителю: F1 (#19). Следующий шаг — **Platform/S0**: CI-гейты (#5), слой данных (#6), policy-as-code (#8), identity (#7), observability (#9), design-tokens (#10), контент-контракт (#11), ворота #12; параллельно #3/#4 закрывают этап agents.

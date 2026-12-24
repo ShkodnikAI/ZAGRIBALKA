@@ -3,7 +3,7 @@
 Экспертная платформа и клуб для рыбалки и тихой охоты.  
 Публичный мастер-бренд: **ЗАГРИБАЛКА**. Внутреннее кодовое имя инженерного контура: **NaturePro** (не используется публично и не подаётся как товарный знак).
 
-> Статус: этап **agents** (в работе). Приёмка Metalogos **v0.42.0** пройдена ([docs/16](docs/16-metalogos-0.42.0-acceptance.md), GREEN-WITH-FINDINGS); пин зафиксирован в [infra/metalogos-pin.json](infra/metalogos-pin.json). Код платформы стартует со среза S0 после закрытия контрактов агентов (наряд [#3](https://github.com/ShkodnikAI/ZAGRIBALKA/issues/3)). Трекер нарядов: [issues](https://github.com/ShkodnikAI/ZAGRIBALKA/issues).
+> Статус: этап **agents** завершает контракты (#3, #4), открывается **Platform/S0**. Re-acceptance Metalogos **v0.43.0** пройдена ([docs/18](docs/18-metalogos-0.43.0-reacceptance.md), GREEN-WITH-FINDINGS; F2 закрыт, F1 остаётся — #19); пин зафиксирован в [infra/metalogos-pin.json](infra/metalogos-pin.json) (D-074). CI-гейты Metalogos заложены (.github/workflows/metalogos-gates.yml, наряд [#5](https://github.com/ShkodnikAI/ZAGRIBALKA/issues/5)). Трекер нарядов: [issues](https://github.com/ShkodnikAI/ZAGRIBALKA/issues).
 
 ---
 
@@ -18,8 +18,8 @@
 | Тех. стек и интеграции | ✅ | `docs/13` |
 | Implementation plan | ✅ | `docs/14` |
 | Repo | ✅ | этот репозиторий |
-| Agents | 🟡 в работе | наряды #1–#4, #19–#20; приёмка Metalogos v0.42.0 — `docs/16` |
-| Platform | ⏳ | — |
+| Agents | 🟡 в работе | наряды #3–#4; приёмки Metalogos 0.42.0 / 0.43.0 — `docs/16`, `docs/18`; задание на доработку — `docs/17` |
+| Platform | 🟡 S0 открывается | наряды #5–#12; CI-гейты — `.github/workflows/metalogos-gates.yml`, harness — `infra/acceptance/` |
 
 ---
 
@@ -35,7 +35,8 @@
 │   └── mobile/      # будущая мобильная обёртка
 ├── services/        # будущий модульный монолит / сервисы
 ├── packages/        # будущие общие пакеты: дизайн-токены, shared lib, i18n
-├── infra/           # будущая инфраструктура, CI/CD, миграции
+├── infra/           # пин Metalogos, acceptance harness + fixtures + results, CI/CD, миграции
+├── .github/         # CI-гейты Metalogos (S0-01), шаблоны нарядов
 ├── LICENSE          # проприетарная заглушка (заменить после юр. ревью)
 ├── CONTRIBUTING.md  # процесс вклада и ворота качества
 └── SECURITY.md      # политика сообщений об уязвимостях и гигиена секретов

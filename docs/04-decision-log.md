@@ -75,10 +75,13 @@
 | D-071 | Минимизация sidecar'ов | DECIDED | Политические поверхности (pg/crypto/ws/labels/jobs/telemetry) — в язык; тяжёлые вычисления — sidecar | ТЗ [15](15-metalogos-tz.md) |
 | D-072 | ТЗ для Metalogos | DECIDED | ТЗ P0/P1/P2 подано и исполнено: ZG-1…9 в 0.41.0, ZG-10…12 в 0.42.0; фактический пин — 0.42.0 (D-073) | Удаляет data/crypto/realtime sidecar'ы |
 | D-073 | Приёмка Metalogos v0.42.0 | DECIDED | **GREEN-WITH-FINDINGS**: 72/72 leak-negatives (TW+VM), ZG-goldens 8/8, property/polygon/crypto/check-root/audit/WS — зелёные; пин v0.42.0 sha256 `9fba6295…`; F1/F2 — возвраты #19/#20 (не блокируют, присутствуют и в 0.41.0) | Отчёт [16](16-metalogos-0.42.0-acceptance.md); наряд #1 |
+| D-074 | Re-acceptance Metalogos v0.43.0 | DECIDED | **GREEN-WITH-FINDINGS**: negatives 86/86 (оба лейна; n386/n405 — `check --root`), ok-позитивы 37/37 (оба лейна — F2 закрыт №1115, вариант B «redact ≠ деклассификация»), ZG-goldens 8/8, check --root pg 0 findings, property HOLD (refused-confirmed=9), WS-smoke 101/echo/broadcast/fail-closed, аудит 0 `[ERROR]`; пин v0.43.0 sha256 `365d6d9d…`; F1 (#19) остаётся (не блокирует); parity-watch ok_01 снят из #5 | Отчёт [18](18-metalogos-0.43.0-reacceptance.md); задание [17](17-metalogos-fix-handoff.md) §«Сдача» |
 
 ## Следующий шаг процедуры
-Приёмка Metalogos v0.42.0 пройдена (docs/16, D-073). Далее — этап **agents**:
-1. гигиена секретов и ротация интеграционных токенов (наряд #4);
-2. контракты агентов и наряд-дисциплина (наряд #3) — закрытие этапа Agents;
-3. затем **Platform/S0** (наряды #5–#12) по [14-implementation-plan.md](14-implementation-plan.md);
-4. возвраты исполнителю Metalogos (#19, #20) — передать команде, parity-watch в CI S0-01.
+Re-acceptance Metalogos v0.43.0 пройдена (docs/18, D-074). Открывается этап **Platform/S0** по [14-implementation-plan.md](14-implementation-plan.md):
+1. S0-01: CI-гейты Metalogos в ZAGRIBALKA (наряд #5) — groundwork заложен (`.github/workflows/metalogos-gates.yml`, `infra/acceptance/`);
+2. S0-02/S0-04: слой данных `std/db/pg` (#6) и privacy-policy-as-code (#8);
+3. S0-03: identity (#7); S0-05–S0-07: observability (#9), design-tokens (#10), контент-контракт fosved-acc (#11);
+4. параллельно: гигиена секретов (#4) и контракты агентов (#3) — закрытие этапа agents;
+5. F1 (#19) — возврат исполнителю Metalogos, фикс в следующем train;
+6. ворота S0 (#12): security-ревью identity+data, sign-off владельца — без него срез не закрывается.
