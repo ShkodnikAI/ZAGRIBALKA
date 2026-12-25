@@ -1,0 +1,12 @@
+// Платформенный негатив наряда #8 (класс corpus-n47): `sink append_file denies media` —
+// личные медиа не достигают файлового egress (лог/экспорт; docs/10 §5, D-047).
+label media
+
+policy {
+  sink append_file denies media;
+}
+
+pattern AuditMedia(shot: String<public, media>) -> String {
+  append_file("./media-export.log", shot)
+  return "audited"
+}
