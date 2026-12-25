@@ -1,0 +1,52 @@
+// ZAGRIBALKA privacy policy as code — наряд #8 (S0-04), docs/10 §5 (default-deny матрица),
+// docs/15 P0-3, D-045/D-046/D-047/D-049/D-050. Пин Metalogos: v0.43.0 (infra/metalogos-pin.json).
+//
+// Машинный словарь sink'ов — классифицированные имена №316/№1032 (docs/16 §5):
+//   doc-имена наряда #8      -> машинные sink'и матрицы
+//   respond                  -> respond            (HTTP-ответ пользователю)
+//   ws_send                  -> ws_send            (свой канал WS, ADR-0227)
+//   ws_send (cross-peer)     -> ws_broadcast       (чужие пир комнаты — строже)
+//   log                      -> append_file        (файловый egress: лог/экспорт)
+//   db_write                 -> pg_exec, db_execute (write-дороги в хранилище)
+//   exec                     -> exec               (командная дорога)
+//   память агента            -> memorize
+// http_post — сетевой egress без переименования.
+//
+// Семантика строк (ADR-0230, №1032):
+//   denies L  — значение с меткой L НЕ проходит sink на компиляции ([CLEARANCE] L -> S);
+//   allows L  — пара без отказа (closed universe: строка фиксирует «машина пропускает»).
+//
+// owner-исключения (`unless grant(...)` из наряда #8): в grammar policy-строк v0.43.0
+// синтаксиса `unless grant` НЕТ (проверено по REFERENCE/ADR-0230/corpus v0.43.0).
+// Машинный аналог — runtime capability-grant дороги №390 (pg_exec_with_grant,
+// db_execute_with_grant) ВНЕ матрицы №1032: compile-строки ниже абсолютны,
+// owner-грант выдаётся в runtime с ledger/TTL/квотой. Если понадобится
+// compile-уровневый grant-выход — запрос исполнителю Metalogos (возврат в #8).
+//
+// Матрица docs/10 §5 в терминах «данные × дорога»:
+//   exact_geo (точные координаты, D-045/D-049)  — только хранилище и память;
+//   media    (личные фото/видео, D-047)         — только хранилище и память;
+//   pii      (имя/контакты)                     — только хранилище и память;
+//   aggregate (обезличенные агрегаты, D-046)    — + пользователи/клуб/оператор (fuzzy-слой);
+//   exec     — никакие пользовательские данные в командной строке (решение = public+trusted).
+
+label exact_geo
+label media
+label pii
+label aggregate
+
+policy {
+  sink respond      denies exact_geo, media, pii;
+  sink ws_send      denies exact_geo, media, pii;
+  sink ws_broadcast denies exact_geo, media, pii;
+  sink http_post    denies exact_geo, media, pii;
+  sink append_file  denies exact_geo, media, pii;
+  sink exec         denies exact_geo, media, pii, aggregate;
+  sink memorize     allows exact_geo, media, pii, aggregate;
+  sink pg_exec      allows exact_geo, media, pii, aggregate;
+  sink db_execute   allows exact_geo, media, pii, aggregate;
+}
+
+pattern PolicyMatrixRoot() -> String {
+  return "zagribalka-privacy-matrix-v1"
+}
