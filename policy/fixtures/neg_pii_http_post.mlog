@@ -1,0 +1,12 @@
+// Платформенный негатив наряда #8 (класс corpus-n48): `sink http_post denies pii` —
+// персональные данные не уходят в сеть (классифицированная spelling ws_send-сценария; docs/15 ZG-10).
+label pii
+
+policy {
+  sink http_post denies pii;
+}
+
+pattern PushCard(card: String<public, pii>) -> String {
+  http_post("https://push.example/send", card)
+  return "pushed"
+}
