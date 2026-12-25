@@ -1,0 +1,13 @@
+// Платформенный негатив наряда #8 (класс corpus-n46): `sink respond denies exact_geo` —
+// точная геометрия не достигает пользовательского ответа (docs/10 §5, D-045; docs/15 P0-3).
+// Метка едет параметром (String<public, exact_geo> — форма №1032/n50).
+label exact_geo
+
+policy {
+  sink respond denies exact_geo;
+}
+
+pattern ReportSpot(geom: String<public, exact_geo>) -> String {
+  respond(geom)
+  return "reported"
+}
