@@ -1,0 +1,13 @@
+// Платформенный негатив наряда #8 (сверх n46-n48): `sink ws_send denies exact_geo` —
+// точная геометрия не уходит в WebSocket-канал (docs/15 ZG-10: secret/PII/exact_geo
+// не проходят сокет без grant/redact; ADR-0227).
+label exact_geo
+
+policy {
+  sink ws_send denies exact_geo;
+}
+
+pattern SendLayer(geom: String<public, exact_geo>) -> String {
+  ws_send(geom)
+  return "sent"
+}
