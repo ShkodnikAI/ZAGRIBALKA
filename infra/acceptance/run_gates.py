@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """ZAGRIBALKA acceptance harness for Metalogos v0.43.0 (re-acceptance per docs/16).
 
-Phases: smoke | neg | pos | golden | root | property | ws | battery | audit
+Phases: smoke | neg | pos | golden | root | property | ws | battery | audit | policy
 Usage: python3 run_gates.py <phase> [workspace]
 Writes per-phase JSON results into <workspace>/results/.
 """
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -19,6 +20,7 @@ REPO = WS / "src" / "repo"
 EX = REPO / "examples"
 RES = WS / "results"
 FAILS = WS / "failures"
+POLICY = Path(__file__).resolve().parents[2] / "policy"   # платформенный policy/ (наряд #8)
 ENV = dict(os.environ)
 ENV["METALOGOS_MOCK_PG"] = "1"
 ENV["METALOGOS_MOCK_LLM"] = "1"
@@ -469,6 +471,99 @@ def phase_battery():
     skipped = sum(1 for x in items if x.get("verdict") == "skip(gated)")
     save("battery", {"summary": f"{passed} pass / {len(items) - skipped - passed} fail / {skipped} skipped of {len(items)}",
                      "items": items})
+
+
+def phase_policy():
+    """Платформенная privacy-политика как код (наряд #8, S0-04, docs/10 §5).
+    ROOT/policy/policy.mlog — матрица метка×sink (4 метки × 9 машинных sink'ов = 36 пар).
+    Проверки: property-sweep (оба лейна, refused == denies-строки, skipped == 0),
+    5 негативов USER_CLEARANCE (оба лейна), golden aggregate→respond,
+    mutation-seam (снятая deny-строка -> refusals=0; контроль policy.mlog -> >= 3)."""
+    items = []
+    fx = WS / "fixtures" / "platform_policy"
+    if fx.exists():
+        shutil.rmtree(fx)
+    fx.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(POLICY / "policy.mlog", fx / "policy.mlog")
+    src_fx = POLICY / "fixtures"
+    for f in src_fx.iterdir():
+        if f.is_file():
+            shutil.copy2(f, fx / f.name)
+    LABELS = "exact_geo,media,pii,aggregate"
+    SINKS = "respond,ws_send,ws_broadcast,http_post,append_file,exec,memorize,pg_exec,db_execute"
+    DENY_ROWS = 19  # 3+3+3+3+3+4 (egress-строки) — число denies-пар в policy.mlog
+
+    # 1) property sweep на платформенной политике, оба лейна
+    for lname, ref in (("VM", False), ("TW", True)):
+        r = run(lane(["test", "--property", "clearance_matrix", "policy.mlog",
+                      "--labels", LABELS, "--sinks", SINKS, "--seed", "42"], ref), cwd=fx)
+        text = r["out"] + r["err"]
+        ref_m = re.search(r"refused-confirmed=(\d+)", text)
+        alw_m = re.search(r"allowed-confirmed=(\d+)", text)
+        skip_m = re.search(r"skipped=(\d+)", text)
+        refusals = int(ref_m.group(1)) if ref_m else None
+        skipped = int(skip_m.group(1)) if skip_m else None
+        ok = r["rc"] == 0 and refusals == DENY_ROWS and skipped == 0
+        items.append({"item": f"property platform-policy sweep {lname} (36 pairs, seed 42)",
+                      "rc": r["rc"], "refused-confirmed": refusals,
+                      "expected_refused": DENY_ROWS,
+                      "allowed-confirmed": int(alw_m.group(1)) if alw_m else None,
+                      "skipped": skipped,
+                      "verdict": "pass(HOLD, total+faithful)" if ok else "fail",
+                      "tail": text[-300:] if not ok else ""})
+        if not ok:
+            FAILS.mkdir(exist_ok=True)
+            (FAILS / f"policy_sweep_{lname}.txt").write_text(r["out"] + "\n--- ERR ---\n" + r["err"], encoding="utf-8")
+
+    # 2) негативы: USER_CLEARANCE на обоих лейнах (класс corpus n46/n47/n48 + 2 сверх)
+    for name in ("neg_exact_geo_respond", "neg_media_append_file", "neg_pii_http_post",
+                 "neg_exact_geo_ws_send", "neg_aggregate_exec"):
+        f = fx / f"{name}.mlog"
+        rec = {"item": name, "lanes": {}}
+        verdicts = []
+        for lname, ref in (("VM", False), ("TW", True)):
+            r = run(lane(["check", name + ".mlog"], ref), cwd=fx)
+            got = output_classes(r["out"] + r["err"])
+            ok = r["rc"] != 0 and "USER_CLEARANCE" in got
+            rec["lanes"][lname] = "caught" if ok else f"NOT-caught rc={r['rc']} got={sorted(got)[:6]}"
+            verdicts.append(ok)
+            if not ok:
+                FAILS.mkdir(exist_ok=True)
+                (FAILS / f"policy_{name}_{lname}.txt").write_text(r["out"] + "\n--- ERR ---\n" + r["err"], encoding="utf-8")
+        rec["verdict"] = "caught" if all(verdicts) else "miss"
+        items.append(rec)
+
+    # 3) golden: aggregate проходит пользовательский egress (respond)
+    exp = norm((fx / "pos_aggregate_respond.expected").read_text())
+    r_vm = run(["run", "pos_aggregate_respond.mlog"], cwd=fx)
+    vm_ok = r_vm["rc"] == 0 and norm(r_vm["out"]) == exp
+    r_tw = run(["--reference", "run", "pos_aggregate_respond.mlog"], cwd=fx)
+    # TW: stdout — маркер HttpResponse (respond-объект); контракт лейна — rc=0
+    tw_ok = r_tw["rc"] == 0
+    items.append({"item": "golden pos_aggregate_respond (aggregate -> respond)",
+                  "VM": "pass(stdout==expected)" if vm_ok else f"fail rc={r_vm['rc']} out={norm(r_vm['out'])[:80]!r}",
+                  "TW": "pass(rc=0, HttpResponse-маркер)" if tw_ok else f"fail rc={r_tw['rc']}",
+                  "verdict": "pass" if (vm_ok and tw_ok) else "fail"})
+    if not (vm_ok and tw_ok):
+        FAILS.mkdir(exist_ok=True)
+        (FAILS / "policy_golden.txt").write_text(
+            f"VM:\n{r_vm['out']}\n{r_vm['err']}\nTW:\n{r_tw['out']}\n{r_tw['err']}\nEXPECTED:\n{exp}", encoding="utf-8")
+
+    # 4) mutation-seam: снятая deny-строка ws_send -> refusals=0 (позитив-ассерт краснеет)
+    r_mut = run(["test", "--property", "clearance_matrix", "policy_mutated.mlog",
+                 "--labels", LABELS, "--sinks", "ws_send", "--seed", "42"], cwd=fx)
+    mut_ref = int(re.search(r"refused-confirmed=(\d+)", r_mut["out"] + r_mut["err"]).group(1)) \
+        if re.search(r"refused-confirmed=(\d+)", r_mut["out"] + r_mut["err"]) else None
+    r_ctl = run(["test", "--property", "clearance_matrix", "policy.mlog",
+                 "--labels", LABELS, "--sinks", "ws_send", "--seed", "42"], cwd=fx)
+    ctl_m = re.search(r"refused-confirmed=(\d+)", r_ctl["out"] + r_ctl["err"])
+    ctl_ref = int(ctl_m.group(1)) if ctl_m else None
+    seam_ok = r_mut["rc"] == 0 and mut_ref == 0 and ctl_ref is not None and ctl_ref >= 3
+    items.append({"item": "mutation-seam (policy_mutated -> 0 refusals; control >= 3)",
+                  "mutated_refusals": mut_ref, "control_refusals": ctl_ref,
+                  "rc": f"{r_mut['rc']}/{r_ctl['rc']}",
+                  "verdict": "pass" if seam_ok else "fail"})
+    save("policy", {"summary": "platform policy matrix (наряд #8)", "items": items})
 
 
 if __name__ == "__main__":
