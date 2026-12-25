@@ -30,8 +30,9 @@ ROOT = Path(__file__).resolve().parents[2]          # корень ZAGRIBALKA
 PIN_PATH = ROOT / "infra" / "metalogos-pin.json"
 HARNESS = ROOT / "infra" / "acceptance" / "run_gates.py"
 
-# Блокирующие фазы и их enforcement (docs/16 §3 / docs/18 §2)
-BLOCKING_PHASES = ["smoke", "neg", "pos", "golden", "root", "property", "audit"]
+# Блокирующие фазы и их enforcement (docs/16 §3 / docs/18 §2);
+# policy — платформенная матрица наряда #8 (S0-04, docs/10 §5)
+BLOCKING_PHASES = ["smoke", "neg", "pos", "golden", "root", "property", "audit", "policy"]
 INFORMATIONAL_PHASES = ["battery"]
 # only-up floors (docs/18: корпус вырос 25/15 -> 86/37, №1121/№1128)
 FLOORS = {"neg_caught": 86, "pos_pass": 37}
@@ -186,7 +187,7 @@ def enforce(phase: str, data: dict, ws: Path) -> dict:
                     "detail": f"{passed}/{total} pass (floor {FLOORS['pos_pass']})",
                     "failed": [x.get("item") for x in fails]}
         return {"phase": phase, "enforcement": "pass", "detail": f"{passed}/{total} pass"}
-    if phase in ("golden", "root", "property", "audit"):
+    if phase in ("golden", "root", "property", "audit", "policy"):
         if fails:
             return {"phase": phase, "enforcement": "fail",
                     "detail": f"{len(fails)} fail",
