@@ -1,0 +1,13 @@
+// Платформенный негатив наряда #8 (сверх n46-n48): `sink exec denies aggregate` —
+// пользовательские данные (даже агрегаты) не участвуют в командных решениях
+// (двойной барьер: №325 clearance + №327 integrity; docs/10 §9 — нет админ-доступа).
+label aggregate
+
+policy {
+  sink exec denies aggregate;
+}
+
+pattern RunLayer(layer: String<public, aggregate>) -> String {
+  exec(layer)
+  return "ran"
+}
